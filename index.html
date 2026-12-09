@@ -274,8 +274,7 @@
     }
 
     .photo-card {
-      --x: 0px;
-      --y: 0px;
+      --r: 0deg;
       position: absolute;
       margin: 0;
       padding: 9px 9px 30px;
@@ -283,12 +282,9 @@
       border-radius: 15px;
       background: var(--paper);
       box-shadow: 0 22px 52px rgba(24, 48, 42, .18);
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-      transform: translate(var(--x), var(--y)) rotate(var(--r));
-      transition: box-shadow .2s ease;
-      will-change: transform;
+      cursor: pointer;
+      transform: rotate(var(--r));
+      transition: transform 240ms ease, box-shadow 240ms ease, z-index 0s;
     }
     .photo-card::before {
       content: "";
@@ -301,9 +297,14 @@
       background: var(--lime);
       box-shadow: 0 0 0 3px rgba(217, 255, 90, .35);
     }
-    .photo-card.is-active { box-shadow: 0 32px 72px rgba(13, 143, 120, .26); }
-    .photo-card.is-moving { cursor: grabbing; transition: none; }
-    .photo-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 9px; pointer-events: none; }
+    .photo-card:hover,
+    .photo-card:focus-visible {
+      z-index: 12;
+      transform: rotate(0deg) translateY(-5px);
+      box-shadow: 0 32px 72px rgba(13, 143, 120, .26);
+      outline: none;
+    }
+    .photo-card img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 9px; pointer-events: none; }
     .photo-card figcaption {
       position: absolute;
       left: 14px;
@@ -314,9 +315,9 @@
       letter-spacing: .13em;
     }
 
-    .photo-main { width: 330px; height: 290px; left: 158px; top: 118px; --r: 2deg; z-index: 4; }
-    .photo-top { width: 222px; height: 184px; left: 34px; top: 72px; --r: -8deg; z-index: 3; }
-    .photo-bottom { width: 240px; height: 196px; left: 306px; top: 340px; --r: 8deg; z-index: 5; }
+    .photo-main { width: 250px; height: 290px; left: 200px; top: 100px; --r: 3deg; z-index: 4; }
+    .photo-top { width: 190px; height: 220px; left: 40px; top: 70px; --r: -8deg; z-index: 3; }
+    .photo-bottom { width: 200px; height: 235px; left: 360px; top: 300px; --r: 8deg; z-index: 5; }
 
     .status-chip {
       position: absolute;
@@ -425,9 +426,9 @@
       .showcase { height: 450px; }
       .ring { width: 350px; height: 350px; top: 34px; }
       .hint { top: 0; right: 0; }
-      .photo-main { width: 230px; height: 202px; left: 82px; top: 92px; }
-      .photo-top { width: 160px; height: 132px; left: 4px; top: 48px; }
-      .photo-bottom { width: 170px; height: 140px; left: 190px; top: 252px; }
+      .photo-main { width: 180px; height: 210px; left: 70px; top: 80px; }
+      .photo-top { width: 140px; height: 162px; left: 0; top: 40px; }
+      .photo-bottom { width: 145px; height: 170px; left: 200px; top: 230px; }
       .status-chip { left: 4px; bottom: 24px; }
       .steps { padding: 10px 20px 52px; }
       .steps-head { align-items: flex-start; flex-direction: column; gap: 8px; }
@@ -446,9 +447,9 @@
       .install-button { font-size: 14px; padding: 15px 16px; }
       .showcase { height: 390px; }
       .ring { width: 280px; height: 280px; top: 36px; }
-      .photo-main { width: 190px; height: 165px; left: 30px; top: 90px; }
-      .photo-top { width: 135px; height: 112px; left: 0; top: 42px; }
-      .photo-bottom { width: 140px; height: 115px; left: 78px; top: 220px; }
+      .photo-main { width: 145px; height: 170px; left: 45px; top: 70px; }
+      .photo-top { width: 115px; height: 135px; left: 0; top: 30px; }
+      .photo-bottom { width: 120px; height: 140px; left: 95px; top: 205px; }
       .status-chip { left: 4px; bottom: 14px; font-size: 10px; }
     }
   </style>
@@ -501,21 +502,21 @@
 
     <section class="showcase" aria-label="Universal DeskBox + Car 设备照片">
       <div class="ring" aria-hidden="true"></div>
-      <div class="hint" data-i18n="dragHint">拖动照片 · 点击置顶</div>
+      <div class="hint" data-i18n="dragHint">悬停图片 · 自动上浮</div>
 
-      <figure class="photo-card photo-top" style="--r:-8deg" tabindex="0" aria-label="设备正面时钟照片" data-i18n-aria="photo1Label">
-        <img src="assets/deskbox-front-blue.jpg" alt="DeskBox + Car 正面 OLED 时钟与履带" data-i18n-alt="photo1Alt">
-        <figcaption>FRONT / BLUE GLOW</figcaption>
+      <figure class="photo-card photo-top" style="--r:-8deg" tabindex="0" aria-label="网络电台屏幕" data-i18n-aria="photo1Label">
+        <img src="assets/screen-radio.png" alt="网络电台播放界面" data-i18n-alt="photo1Alt">
+        <figcaption>RADIO / 100.7</figcaption>
       </figure>
 
-      <figure class="photo-card photo-main" style="--r:2deg" tabindex="0" aria-label="设备正面特写照片" data-i18n-aria="photo2Label">
-        <img src="assets/deskbox-front-amber.jpg" alt="DeskBox + Car 正面 OLED 时钟特写" data-i18n-alt="photo2Alt">
-        <figcaption>DESKBOX + CAR</figcaption>
+      <figure class="photo-card photo-main" style="--r:3deg" tabindex="0" aria-label="天气时钟屏幕" data-i18n-aria="photo2Label">
+        <img src="assets/screen-weather.png" alt="天气时钟显示界面" data-i18n-alt="photo2Alt">
+        <figcaption>CLOCK / RAYONG</figcaption>
       </figure>
 
-      <figure class="photo-card photo-bottom" style="--r:8deg" tabindex="0" aria-label="设备背面接口照片" data-i18n-aria="photo3Label">
-        <img src="assets/deskbox-rear.jpg" alt="DeskBox + Car 背面的 USB 接口与电池" data-i18n-alt="photo3Alt">
-        <figcaption>REAR / USB-C</figcaption>
+      <figure class="photo-card photo-bottom" style="--r:8deg" tabindex="0" aria-label="音乐播放屏幕" data-i18n-aria="photo3Label">
+        <img src="assets/screen-music.png" alt="音乐播放界面" data-i18n-alt="photo3Alt">
+        <figcaption>MUSIC / LYRIC</figcaption>
       </figure>
 
       <div class="status-chip">STATUS · <span>READY TO FLASH</span></div>
@@ -605,13 +606,13 @@
           metaOffset: '烧录起点',
           metaVersion: '当前版本',
           bootNote: '端口列表为空时，按住 BOOT 再点连接；本页默认不清空 NVS，已保存的 Wi-Fi 会尽量保留。',
-          dragHint: '拖动照片 · 点击置顶',
-          photo1Label: '设备正面时钟照片',
-          photo1Alt: 'DeskBox + Car 正面 OLED 时钟与履带',
-          photo2Label: '设备正面特写照片',
-          photo2Alt: 'DeskBox + Car 正面 OLED 时钟特写',
-          photo3Label: '设备背面接口照片',
-          photo3Alt: 'DeskBox + Car 背面的 USB 接口与电池',
+          dragHint: '悬停图片 · 自动上浮',
+          photo1Label: '网络电台屏幕',
+          photo1Alt: '网络电台播放界面',
+          photo2Label: '天气时钟屏幕',
+          photo2Alt: '天气时钟显示界面',
+          photo3Label: '音乐播放屏幕',
+          photo3Alt: '音乐播放界面',
           footerImage: '镜像：',
           footerOffset: '烧录起点：',
           stepsTitle: '三步搞定',
@@ -649,13 +650,13 @@
           metaOffset: 'Flash offset',
           metaVersion: 'Firmware',
           bootNote: 'If no port appears, hold BOOT and click connect. NVS is kept by default, so saved Wi-Fi is preserved.',
-          dragHint: 'Drag photos · Click to top',
-          photo1Label: 'Front clock photo',
-          photo1Alt: 'DeskBox + Car front OLED clock and tracks',
-          photo2Label: 'Front close-up photo',
-          photo2Alt: 'DeskBox + Car front OLED clock close-up',
-          photo3Label: 'Rear ports photo',
-          photo3Alt: 'DeskBox + Car rear USB ports and battery',
+          dragHint: 'Hover photos · Lift up',
+          photo1Label: 'Radio screen',
+          photo1Alt: 'Internet radio playback screen',
+          photo2Label: 'Weather clock screen',
+          photo2Alt: 'Weather clock display screen',
+          photo3Label: 'Music player screen',
+          photo3Alt: 'Music playback screen',
           footerImage: 'Image:',
           footerOffset: 'Offset:',
           stepsTitle: 'Three steps and done',
@@ -711,69 +712,6 @@
       let savedLang = 'zh';
       try { savedLang = localStorage.getItem('deskbox-lang') || 'zh'; } catch (error) {}
       applyLang(savedLang);
-
-      const cards = Array.from(document.querySelectorAll('.photo-card'));
-      let topZ = 20;
-
-      const setTransform = (card, x, y) => {
-        card.style.setProperty('--x', `${x}px`);
-        card.style.setProperty('--y', `${y}px`);
-      };
-
-      const lift = (card, x, y) => {
-        const r = card.style.getPropertyValue('--r') || '0deg';
-        card.animate([
-          { transform: `translate(${x}px, ${y}px) rotate(${r}) scale(1)` },
-          { transform: `translate(${x}px, ${y - 9}px) rotate(${r}) scale(1.03)` },
-          { transform: `translate(${x}px, ${y}px) rotate(${r}) scale(1)` }
-        ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      };
-
-      cards.forEach((card) => {
-        let x = 0, y = 0, sx = 0, sy = 0, dragging = false, moved = false;
-
-        const bringFront = () => {
-          card.style.zIndex = ++topZ;
-          cards.forEach((item) => item.classList.toggle('is-active', item === card));
-        };
-
-        card.addEventListener('pointerdown', (event) => {
-          if (event.pointerType === 'mouse' && event.button !== 0) return;
-          dragging = true;
-          moved = false;
-          sx = event.clientX - x;
-          sy = event.clientY - y;
-          bringFront();
-          card.classList.add('is-moving');
-          card.setPointerCapture(event.pointerId);
-        });
-
-        card.addEventListener('pointermove', (event) => {
-          if (!dragging) return;
-          x = event.clientX - sx;
-          y = event.clientY - sy;
-          if (Math.abs(x) > 2 || Math.abs(y) > 2) moved = true;
-          setTransform(card, x, y);
-        });
-
-        const endDrag = (event) => {
-          if (!dragging) return;
-          dragging = false;
-          card.classList.remove('is-moving');
-          if (card.hasPointerCapture(event.pointerId)) card.releasePointerCapture(event.pointerId);
-          if (!moved) lift(card, x, y);
-        };
-
-        card.addEventListener('pointerup', endDrag);
-        card.addEventListener('pointercancel', endDrag);
-
-        card.addEventListener('keydown', (event) => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
-          event.preventDefault();
-          bringFront();
-          lift(card, x, y);
-        });
-      });
     })();
   </script>
 </body>

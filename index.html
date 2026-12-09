@@ -3,61 +3,496 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#f6f7f1">
   <title>Universal DeskBox + Car · 在线烧录</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    :root {
+      --ink: #14231f;
+      --muted: #71837e;
+      --line: #dbe5e0;
+      --mint: #0d8f78;
+      --mint-soft: #dff2ea;
+      --lime: #d9ff5a;
+      --paper: #fffefa;
+      --shadow: 0 26px 70px rgba(29, 61, 53, .14);
+      color-scheme: light;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 20% 0%, #1e293b 0, #0f172a 45%, #020617 100%); color: #e2e8f0; }
-    main { max-width: 860px; margin: 0 auto; padding: 56px 20px 80px; }
-    .tag { display: inline-block; border: 1px solid #334155; border-radius: 999px; padding: 6px 14px; color: #93c5fd; font-size: 13px; letter-spacing: .08em; }
-    h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; margin: 20px 0 12px; letter-spacing: -.03em; }
-    h1 span { color: #38bdf8; }
-    .lede { color: #94a3b8; font-size: 17px; line-height: 1.7; max-width: 650px; }
-    .card { margin-top: 34px; border: 1px solid #334155; border-radius: 20px; padding: 26px; background: rgba(15, 23, 42, .75); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
-    .row { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
-    .ver { color: #a5b4fc; font-size: 14px; }
-    .status { color: #94a3b8; font-size: 13px; }
-    esp-web-install-button { display: block; margin-top: 22px; }
-    .install-button { width: 100%; border: 0; border-radius: 14px; padding: 16px 20px; font-size: 16px; font-weight: 700; color: #04111f; background: linear-gradient(135deg, #7dd3fc, #818cf8); cursor: pointer; }
-    .install-button:hover { filter: brightness(1.08); }
-    .unsupported-message { display: block; margin-top: 16px; padding: 14px; border-radius: 12px; background: #7f1d1d; color: #fee2e2; }
-    ol { margin: 28px 0 0; padding-left: 22px; color: #cbd5e1; line-height: 1.9; }
-    .note { margin-top: 28px; padding: 16px 18px; border-left: 3px solid #38bdf8; background: rgba(56, 189, 248, .08); color: #cbd5e1; line-height: 1.7; }
-    code { color: #7dd3fc; }
-    footer { margin-top: 40px; color: #64748b; font-size: 13px; }
+    html { overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 78% 22%, rgba(187, 231, 216, .65), transparent 30%),
+        radial-gradient(circle at 62% 86%, rgba(217, 255, 90, .30), transparent 26%),
+        radial-gradient(circle at 10% 90%, rgba(209, 231, 222, .40), transparent 28%),
+        linear-gradient(135deg, #fcfcf8 0%, #f5f7f1 52%, #eef4ef 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(13, 143, 120, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(13, 143, 120, .045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(2px);
+      pointer-events: none;
+      opacity: .75;
+    }
+    .blob-a { width: 360px; height: 360px; right: -120px; top: 90px; background: radial-gradient(circle, rgba(151, 216, 195, .28), transparent 68%); }
+    .blob-b { width: 280px; height: 280px; left: -110px; bottom: 40px; background: radial-gradient(circle, rgba(217, 255, 90, .22), transparent 70%); }
+
+    header {
+      position: relative;
+      z-index: 5;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 34px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 850;
+      font-size: 14px;
+      letter-spacing: .06em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 20px;
+      border: 2px solid var(--mint);
+      border-radius: 7px;
+      position: relative;
+    }
+    .brand-mark::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 3px;
+      bottom: 3px;
+      width: 10px;
+      border-radius: 3px;
+      background: var(--mint);
+    }
+
+    .header-tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      color: #4f655f;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #31b67c; box-shadow: 0 0 0 4px rgba(49, 182, 124, .13); }
+
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 52px 34px 70px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(430px, 1.04fr);
+      gap: 34px;
+      align-items: center;
+    }
+
+    .copy { position: relative; z-index: 3; }
+
+    .kicker {
+      color: var(--mint);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 20px;
+      font-size: clamp(48px, 6.2vw, 86px);
+      line-height: .94;
+      letter-spacing: -.055em;
+      font-weight: 880;
+    }
+    h1 .accent { color: var(--mint); }
+
+    .lede {
+      max-width: 545px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .card {
+      width: min(100%, 510px);
+      margin-top: 34px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .card-top strong { font-size: 15px; }
+    .online { display: inline-flex; align-items: center; gap: 7px; color: var(--mint); font-size: 12px; font-weight: 750; }
+    .online::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(13, 143, 120, .12); }
+
+    esp-web-install-button { display: block; margin-top: 15px; }
+    .install-button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #142018;
+      background: var(--lime);
+      box-shadow: 0 8px 0 rgba(20, 32, 24, .10);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    .install-button:hover { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 9px 0 rgba(20, 32, 24, .10); }
+    .install-button:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(20, 32, 24, .10); }
+
+    .unsupported-message {
+      display: block;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff1f1;
+      color: #a12727;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .meta div { padding-top: 12px; border-top: 1px solid #edf2ef; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .meta strong { display: block; color: var(--ink); font-size: 13px; margin-top: 2px; }
+
+    .note { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--mint); }
+
+    .showcase { position: relative; height: 620px; min-width: 0; }
+
+    .ring {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      left: 90px;
+      top: 42px;
+      border: 1px solid rgba(13, 143, 120, .18);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, .78) 0%, rgba(222, 242, 233, .30) 58%, transparent 72%);
+    }
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 46px;
+      border: 1px dashed rgba(13, 143, 120, .16);
+      border-radius: 50%;
+    }
+
+    .hint {
+      position: absolute;
+      right: 4px;
+      top: 18px;
+      z-index: 12;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .78);
+      color: #6b7d77;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      backdrop-filter: blur(8px);
+    }
+
+    .photo-card {
+      --x: 0px;
+      --y: 0px;
+      position: absolute;
+      margin: 0;
+      padding: 9px 9px 30px;
+      border: 1px solid rgba(20, 35, 31, .08);
+      border-radius: 15px;
+      background: var(--paper);
+      box-shadow: 0 22px 52px rgba(24, 48, 42, .18);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transform: translate(var(--x), var(--y)) rotate(var(--r));
+      transition: box-shadow .2s ease;
+      will-change: transform;
+    }
+    .photo-card::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 3px rgba(217, 255, 90, .35);
+    }
+    .photo-card.is-active { box-shadow: 0 32px 72px rgba(13, 143, 120, .26); }
+    .photo-card.is-moving { cursor: grabbing; transition: none; }
+    .photo-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 9px; pointer-events: none; }
+    .photo-card figcaption {
+      position: absolute;
+      left: 14px;
+      bottom: 8px;
+      color: #8a9894;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+    }
+
+    .photo-main { width: 330px; height: 290px; left: 158px; top: 118px; --r: 2deg; z-index: 4; }
+    .photo-top { width: 222px; height: 184px; left: 34px; top: 72px; --r: -8deg; z-index: 3; }
+    .photo-bottom { width: 240px; height: 196px; left: 306px; top: 340px; --r: 8deg; z-index: 5; }
+
+    .status-chip {
+      position: absolute;
+      left: 36px;
+      bottom: 74px;
+      z-index: 11;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 12px 28px rgba(29, 61, 53, .10);
+      backdrop-filter: blur(8px);
+      color: #60736d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+    .status-chip span { color: var(--mint); }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 34px 32px;
+      color: #8b9a95;
+      font-size: 11px;
+      letter-spacing: .05em;
+    }
+
+    @media (max-width: 1000px) {
+      main { grid-template-columns: 1fr; gap: 10px; padding-top: 34px; }
+      .copy { max-width: 720px; }
+      .showcase { height: 560px; margin-top: -8px; }
+      .ring { left: 50%; transform: translateX(-50%); }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 20px 20px 0; }
+      .header-tools .pill:first-child { display: none; }
+      main { padding: 30px 20px 46px; }
+      h1 { font-size: clamp(44px, 13vw, 62px); }
+      .lede { font-size: 14px; }
+      .card { padding: 16px; border-radius: 18px; }
+      .meta { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .meta div { font-size: 10px; }
+      .meta strong { font-size: 12px; }
+      .showcase { height: 450px; }
+      .ring { width: 350px; height: 350px; top: 34px; }
+      .hint { top: 0; right: 0; }
+      .photo-main { width: 230px; height: 202px; left: 82px; top: 92px; }
+      .photo-top { width: 160px; height: 132px; left: 4px; top: 48px; }
+      .photo-bottom { width: 170px; height: 140px; left: 190px; top: 252px; }
+      .status-chip { left: 4px; bottom: 24px; }
+      footer { padding: 0 20px 24px; }
+    }
+
+    @media (max-width: 420px) {
+      .header-tools { display: none; }
+      .brand { font-size: 12px; letter-spacing: .04em; }
+      h1 { font-size: clamp(38px, 12vw, 48px); }
+      .install-button { font-size: 14px; padding: 15px 16px; }
+      .showcase { height: 390px; }
+      .ring { width: 280px; height: 280px; top: 36px; }
+      .photo-main { width: 190px; height: 165px; left: 30px; top: 90px; }
+      .photo-top { width: 135px; height: 112px; left: 0; top: 42px; }
+      .photo-bottom { width: 140px; height: 115px; left: 78px; top: 220px; }
+      .status-chip { left: 4px; bottom: 14px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> DESKBOX + CAR</div>
+    <div class="header-tools">
+      <span class="pill">ESP32-S3 · 16MB FLASH</span>
+      <span class="pill"><span class="dot"></span> FIRMWARE 2.5.2</span>
+    </div>
+  </header>
+
   <main>
-    <span class="tag">ESP32-S3 · 16MB FLASH</span>
-    <h1>Universal DeskBox <span>+ Car</span></h1>
-    <p class="lede">浏览器直接烧录完整固件。不用安装工具，不用编译，不用手动选地址。</p>
+    <section class="copy">
+      <div class="kicker">Universal DeskBox + Car</div>
+      <h1>插上 USB.<br><span class="accent">唤醒小智.</span></h1>
+      <p class="lede">浏览器直接烧录完整固件。不用 VS Code，不用编译，不用手动选地址。点一下，Universal DeskBox + Car 这就上车。</p>
 
-    <section class="card">
-      <div class="row">
-        <strong>完整固件安装器</strong>
-        <span class="ver">版本 2.5.2 · 全量镜像</span>
-      </div>
-      <div class="status">仅支持电脑版 Chrome / Edge，且必须通过 HTTPS 打开。</div>
+      <section class="card">
+        <div class="card-top">
+          <strong>完整固件安装器</strong>
+          <span class="online">已就绪 · 可烧录</span>
+        </div>
+        <div class="note">仅支持电脑版 Chrome / Edge，页面需通过 HTTPS 打开。</div>
 
-      <esp-web-install-button manifest="flash_manifest.json">
-        <button class="install-button" slot="activate" type="button">连接设备并开始烧录 →</button>
-        <span class="unsupported-message" slot="unsupported">当前浏览器不支持网页烧录，请使用电脑版 Chrome 或 Edge。</span>
-        <span class="unsupported-message" slot="not-allowed">请在独立标签页打开本页面后再烧录。</span>
-      </esp-web-install-button>
+        <esp-web-install-button manifest="flash_manifest.json">
+          <button class="install-button" slot="activate" type="button">
+            <span>连接设备并安装固件</span><span aria-hidden="true">→</span>
+          </button>
+          <span class="unsupported-message" slot="unsupported">当前浏览器不支持网页烧录，请使用电脑版 Chrome 或 Edge。</span>
+          <span class="unsupported-message" slot="not-allowed">请在独立标签页打开本页面后再烧录。</span>
+        </esp-web-install-button>
+
+        <div class="meta">
+          <div>全量镜像<strong>16MB Flash</strong></div>
+          <div>烧录起点<strong>0x0000</strong></div>
+          <div>当前版本<strong>2.5.2</strong></div>
+        </div>
+        <p class="note">端口列表为空时，按住 BOOT 再点连接；本页默认不清空 NVS，已保存的 Wi-Fi 会尽量保留。</p>
+      </section>
     </section>
 
-    <ol>
-      <li>用可传输数据的 USB 线连接 ESP32-S3。</li>
-      <li>点击上方按钮，在弹窗里选择对应串口。</li>
-      <li>等待烧录完成，设备会自动重启。</li>
-    </ol>
+    <section class="showcase" aria-label="Universal DeskBox + Car 设备照片">
+      <div class="ring" aria-hidden="true"></div>
+      <div class="hint">拖动照片 · 点击置顶</div>
 
-    <div class="note">如果端口列表里没有设备，按住 BOOT 键再点连接。此页面默认不清空 NVS，已保存的 Wi-Fi 会尽量保留。</div>
+      <figure class="photo-card photo-top" style="--r:-8deg" tabindex="0" aria-label="设备正面时钟照片">
+        <img src="assets/deskbox-front-blue.jpg" alt="DeskBox + Car 正面 OLED 时钟与履带">
+        <figcaption>FRONT / BLUE GLOW</figcaption>
+      </figure>
 
-    <footer>镜像：<code>xiaozhi_full_16MB.bin</code> · 烧录起点：<code>0x0</code></footer>
+      <figure class="photo-card photo-main" style="--r:2deg" tabindex="0" aria-label="设备正面特写照片">
+        <img src="assets/deskbox-front-amber.jpg" alt="DeskBox + Car 正面 OLED 时钟特写">
+        <figcaption>DESKBOX + CAR</figcaption>
+      </figure>
+
+      <figure class="photo-card photo-bottom" style="--r:8deg" tabindex="0" aria-label="设备背面接口照片">
+        <img src="assets/deskbox-rear.jpg" alt="DeskBox + Car 背面的 USB 接口与电池">
+        <figcaption>REAR / USB-C</figcaption>
+      </figure>
+
+      <div class="status-chip">STATUS · <span>READY TO FLASH</span></div>
+    </section>
   </main>
+
+  <footer>镜像：<code>xiaozhi_full_16MB.bin</code> · 烧录起点：<code>0x0</code> · Universal DeskBox + Car</footer>
+
+  <script>
+    (() => {
+      const cards = Array.from(document.querySelectorAll('.photo-card'));
+      let topZ = 20;
+
+      const setTransform = (card, x, y) => {
+        card.style.setProperty('--x', `${x}px`);
+        card.style.setProperty('--y', `${y}px`);
+      };
+
+      const lift = (card, x, y) => {
+        const r = card.style.getPropertyValue('--r') || '0deg';
+        card.animate([
+          { transform: `translate(${x}px, ${y}px) rotate(${r}) scale(1)` },
+          { transform: `translate(${x}px, ${y - 9}px) rotate(${r}) scale(1.03)` },
+          { transform: `translate(${x}px, ${y}px) rotate(${r}) scale(1)` }
+        ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      };
+
+      cards.forEach((card) => {
+        let x = 0, y = 0, sx = 0, sy = 0, dragging = false, moved = false;
+
+        const bringFront = () => {
+          card.style.zIndex = ++topZ;
+          cards.forEach((item) => item.classList.toggle('is-active', item === card));
+        };
+
+        card.addEventListener('pointerdown', (event) => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          dragging = true;
+          moved = false;
+          sx = event.clientX - x;
+          sy = event.clientY - y;
+          bringFront();
+          card.classList.add('is-moving');
+          card.setPointerCapture(event.pointerId);
+        });
+
+        card.addEventListener('pointermove', (event) => {
+          if (!dragging) return;
+          x = event.clientX - sx;
+          y = event.clientY - sy;
+          if (Math.abs(x) > 2 || Math.abs(y) > 2) moved = true;
+          setTransform(card, x, y);
+        });
+
+        const endDrag = (event) => {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove('is-moving');
+          if (card.hasPointerCapture(event.pointerId)) card.releasePointerCapture(event.pointerId);
+          if (!moved) lift(card, x, y);
+        };
+
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+
+        card.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          bringFront();
+          lift(card, x, y);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

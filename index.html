@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f1">
-  <title>Universal DeskBox + Car · 在线烧录</title>
+  <title>Universal DeskBox · 在线烧录</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
@@ -459,7 +459,7 @@
   <div class="blob blob-b"></div>
 
   <header>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> DESKBOX + CAR</div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> DESKBOX</div>
     <div class="header-tools">
       <span class="pill">ESP32-S3 · 16MB FLASH</span>
       <span class="pill firmware-pill"><span class="dot"></span> FIRMWARE 2.5.2</span>
@@ -472,9 +472,9 @@
 
   <main>
     <section class="copy">
-      <div class="kicker">Universal DeskBox + Car</div>
+      <div class="kicker">Universal DeskBox</div>
       <h1><span data-i18n="heroLine1">插上 USB.</span><br><span class="accent" data-i18n="heroLine2">唤醒小智.</span></h1>
-      <p class="lede" data-i18n="heroLede">浏览器直接烧录完整固件。不用 VS Code，不用编译，不用手动选地址。点一下，Universal DeskBox + Car 这就上车。</p>
+      <p class="lede" data-i18n="heroLede">浏览器直接烧录完整固件。不用 VS Code，不用编译，不用手动选地址。点一下，Universal DeskBox 这就上车。</p>
 
       <section class="card">
         <div class="card-top">
@@ -500,7 +500,7 @@
       </section>
     </section>
 
-    <section class="showcase" aria-label="Universal DeskBox + Car 设备照片">
+    <section class="showcase" aria-label="Universal DeskBox 设备照片">
       <div class="ring" aria-hidden="true"></div>
       <div class="hint" data-i18n="dragHint">悬停图片 · 自动上浮</div>
 
@@ -587,7 +587,7 @@
     </div>
   </section>
 
-  <footer><span data-i18n="footerImage">镜像：</span><code>xiaozhi_full_16MB.bin</code> · <span data-i18n="footerOffset">烧录起点：</span><code>0x0</code> · Universal DeskBox + Car</footer>
+  <footer><span data-i18n="footerImage">镜像：</span><code>xiaozhi_full_16MB.bin</code> · <span data-i18n="footerOffset">烧录起点：</span><code>0x0</code> · Universal DeskBox</footer>
 
   <script>
     (() => {
@@ -595,7 +595,7 @@
         zh: {
           heroLine1: '插上 USB.',
           heroLine2: '唤醒小智.',
-          heroLede: '浏览器直接烧录完整固件。不用 VS Code，不用编译，不用手动选地址。点一下，Universal DeskBox + Car 这就上车。',
+          heroLede: '浏览器直接烧录完整固件。不用 VS Code，不用编译，不用手动选地址。点一下，Universal DeskBox 这就上车。',
           installerTitle: '完整固件安装器',
           installerReady: '已就绪 · 可烧录',
           browserNote: '仅支持电脑版 Chrome / Edge，页面需通过 HTTPS 打开。',
@@ -639,7 +639,7 @@
         en: {
           heroLine1: 'Plug in USB.',
           heroLine2: 'Wake up Xiaozhi.',
-          heroLede: 'Flash the complete firmware right from your browser. No VS Code, no compiling, no manual offsets. One click and Universal DeskBox + Car is ready.',
+          heroLede: 'Flash the complete firmware right from your browser. No VS Code, no compiling, no manual offsets. One click and Universal DeskBox is ready.',
           installerTitle: 'Full firmware installer',
           installerReady: 'Ready to flash',
           browserNote: 'Desktop Chrome or Edge only. Open this page over HTTPS.',
@@ -711,7 +711,8 @@
       });
       let savedLang = 'zh';
       try { savedLang = localStorage.getItem('deskbox-lang') || 'zh'; } catch (error) {}
-      applyLang(savedLang);
+      const forcedLang = new URLSearchParams(window.location.search).get('lang');
+      applyLang(forcedLang === 'en' || forcedLang === 'zh' ? forcedLang : savedLang);
     })();
   </script>
 </body>

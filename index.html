@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Universal DeskBox + Car · 在线烧录</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 20% 0%, #1e293b 0, #0f172a 45%, #020617 100%); color: #e2e8f0; }
+    main { max-width: 860px; margin: 0 auto; padding: 56px 20px 80px; }
+    .tag { display: inline-block; border: 1px solid #334155; border-radius: 999px; padding: 6px 14px; color: #93c5fd; font-size: 13px; letter-spacing: .08em; }
+    h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; margin: 20px 0 12px; letter-spacing: -.03em; }
+    h1 span { color: #38bdf8; }
+    .lede { color: #94a3b8; font-size: 17px; line-height: 1.7; max-width: 650px; }
+    .card { margin-top: 34px; border: 1px solid #334155; border-radius: 20px; padding: 26px; background: rgba(15, 23, 42, .75); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .row { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .ver { color: #a5b4fc; font-size: 14px; }
+    .status { color: #94a3b8; font-size: 13px; }
+    esp-web-install-button { display: block; margin-top: 22px; }
+    .install-button { width: 100%; border: 0; border-radius: 14px; padding: 16px 20px; font-size: 16px; font-weight: 700; color: #04111f; background: linear-gradient(135deg, #7dd3fc, #818cf8); cursor: pointer; }
+    .install-button:hover { filter: brightness(1.08); }
+    .unsupported-message { display: block; margin-top: 16px; padding: 14px; border-radius: 12px; background: #7f1d1d; color: #fee2e2; }
+    ol { margin: 28px 0 0; padding-left: 22px; color: #cbd5e1; line-height: 1.9; }
+    .note { margin-top: 28px; padding: 16px 18px; border-left: 3px solid #38bdf8; background: rgba(56, 189, 248, .08); color: #cbd5e1; line-height: 1.7; }
+    code { color: #7dd3fc; }
+    footer { margin-top: 40px; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">ESP32-S3 · 16MB FLASH</span>
+    <h1>Universal DeskBox <span>+ Car</span></h1>
+    <p class="lede">浏览器直接烧录完整固件。不用安装工具，不用编译，不用手动选地址。</p>
+
+    <section class="card">
+      <div class="row">
+        <strong>完整固件安装器</strong>
+        <span class="ver">版本 2.5.2 · 全量镜像</span>
+      </div>
+      <div class="status">仅支持电脑版 Chrome / Edge，且必须通过 HTTPS 打开。</div>
+
+      <esp-web-install-button manifest="flash_manifest.json">
+        <button class="install-button" slot="activate" type="button">连接设备并开始烧录 →</button>
+        <span class="unsupported-message" slot="unsupported">当前浏览器不支持网页烧录，请使用电脑版 Chrome 或 Edge。</span>
+        <span class="unsupported-message" slot="not-allowed">请在独立标签页打开本页面后再烧录。</span>
+      </esp-web-install-button>
+    </section>
+
+    <ol>
+      <li>用可传输数据的 USB 线连接 ESP32-S3。</li>
+      <li>点击上方按钮，在弹窗里选择对应串口。</li>
+      <li>等待烧录完成，设备会自动重启。</li>
+    </ol>
+
+    <div class="note">如果端口列表里没有设备，按住 BOOT 键再点连接。此页面默认不清空 NVS，已保存的 Wi-Fi 会尽量保留。</div>
+
+    <footer>镜像：<code>xiaozhi_full_16MB.bin</code> · 烧录起点：<code>0x0</code></footer>
+  </main>
+</body>
+</html>

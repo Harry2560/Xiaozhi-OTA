@@ -35,19 +35,6 @@
       overflow-x: hidden;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(13, 143, 120, .045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(13, 143, 120, .045) 1px, transparent 1px);
-      background-size: 46px 46px;
-      mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
-    }
-
     .blob {
       position: fixed;
       border-radius: 50%;
@@ -147,7 +134,7 @@
       z-index: 2;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 118px 60px 20px;
+      padding: 60px 60px 20px;
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(420px, 0.85fr);
       gap: 40px;
@@ -237,13 +224,13 @@
     .note { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--mint); }
 
-    .showcase { position: relative; height: 500px; margin-top: 540px; min-width: 0; }
+    .showcase { position: relative; height: 500px; margin-top: -20px; min-width: 0; }
 
     .ring {
       position: absolute;
       width: 340px;
       height: 340px;
-      left: -160px;
+      left: -10px;
       top: 20px;
       border: 1px solid rgba(13, 143, 120, .18);
       border-radius: 50%;
@@ -315,13 +302,13 @@
       letter-spacing: .13em;
     }
 
-    .photo-main { width: 200px; height: 232px; left: -80px; top: 80px; --r: 3deg; z-index: 4; }
-    .photo-top { width: 152px; height: 176px; left: -180px; top: 48px; --r: -8deg; z-index: 3; }
-    .photo-bottom { width: 160px; height: 188px; left: 0; top: 260px; --r: 8deg; z-index: 5; }
+    .photo-main { width: 200px; height: 232px; left: 70px; top: 80px; --r: 3deg; z-index: 4; }
+    .photo-top { width: 152px; height: 176px; left: -30px; top: 48px; --r: -8deg; z-index: 3; }
+    .photo-bottom { width: 160px; height: 188px; left: 150px; top: 260px; --r: 8deg; z-index: 5; }
 
     .status-chip {
       position: absolute;
-      left: 0;
+      left: 150px;
       bottom: 16px;
       z-index: 11;
       padding: 10px 14px;
@@ -466,7 +453,7 @@
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span> DESKBOX</div>
     <div class="header-tools">
       <span class="pill">ESP32-S3 · 16MB FLASH</span>
-      <span class="pill firmware-pill"><span class="dot"></span> FIRMWARE 2.5.5</span>
+      <span class="pill firmware-pill"><span class="dot"></span> FIRMWARE 2.5.6</span>
       <div class="lang-toggle" role="group" aria-label="Language / 语言">
         <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中</button>
         <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -498,7 +485,7 @@
         <div class="meta">
           <div><span data-i18n="metaImage">全量镜像</span><strong>16MB Flash</strong></div>
           <div><span data-i18n="metaOffset">烧录起点</span><strong>0x0000</strong></div>
-          <div><span data-i18n="metaVersion">当前版本</span><strong>2.5.5</strong></div>
+          <div><span data-i18n="metaVersion">当前版本</span><strong>2.5.6</strong></div>
         </div>
         <p class="note" data-i18n="bootNote">端口列表为空时，按住 BOOT 再点连接；本页默认不清空 NVS，已保存的 Wi-Fi 会尽量保留。</p>
       </section>

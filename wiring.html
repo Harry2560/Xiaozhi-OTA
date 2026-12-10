@@ -53,7 +53,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid 
 |---|---|---|---|
 | INMP441 麦克风 | WS=**GPIO4**，SCK=**GPIO5**，SD=**GPIO6** | `U3`  pad2/3/4 | I2S 输入；电源 pad5=3V3，pad1/6=GND |
 | MAX98357A 功放 | DIN=**GPIO7**，BCLK=**GPIO15**，LRCK=**GPIO16** | `U2`  pad5/6/7 | 输出 `SPEAKER+/-` 去喇叭链路 |
-| 1.8 寸 8P 屏幕 | SCL=**GPIO21**，SDA=**GPIO47**，RST=**GPIO45**，DC=**GPIO40**，CS=**GPIO41**，BLK=**GPIO42** | `8P`  pad6/5/4/3/2/1 | 丝印顺序从右往左读；pad7=3V3，pad8=GND |
+| 1.8 寸 8P 屏幕 | SCL=**GPIO21**，SDA=**GPIO47**，RST=**GPIO45**，DC=**GPIO40**，CS=**GPIO41**，BLK=**GPIO42** | `8P`  pad6/5/4/3/2/1 | 丝印顺序从右往左读；**VCC/VDD 接 3.3V，不接 5V**；**GND 接全板地** |
 | BOOT 按键 | **GPIO0** | `U35` | 一端 GPIO0，一端 GND |
 | RST 按键 | **RST / EN** | `U34` | 一端 RST，一端 GND |
 | 音量键 SW1 | **GPIO39** | `U1` | 板丝印 `Volume +`，固件为 `VOLUME_DOWN`（短按+ / 长按-） |
@@ -113,6 +113,8 @@ I2S 输出，采样率 24000 Hz，单声道。`GAIN / SD` 在本板上没有独�
 | pad6 | SCL | GPIO21 | **GPIO21**（CLK） |
 | pad7 | VDD | 3V3 | 3.3V |
 | pad8 | GND | GND | GND |
+
+**屏幕 VCC/VDD 接 3.3V（8P pad7 = 3V3），不要接 5V；GND 接全板地（8P pad8 = GND）。**
 
 对应固件：`DISPLAY_CLK_PIN=21`、`MOSI=47`、`DC=40`、`RST=45`、`CS=41`、`BACKLIGHT=42`；SPI3，40MHz，Mode 0。当前预设 `240×280`（`config.h:116-125`，`OFFSET_Y=20`，`INVERT_COLOR=true`）。`MISO` 未使用。
 

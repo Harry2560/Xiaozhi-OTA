@@ -33,7 +33,7 @@
 
 | 模块 | 接到 ESP32-S3 的引脚位 | 板上依据 | 说明 |
 |---|---|---|---|
-| INMP441 麦克风 | WS=**GPIO4**，SCK=**GPIO5**，SD=**GPIO6** | `U3`  pad2/3/4 | I2S 输入；电源 pad5=3V3，pad1/6=GND |
+| INMP441 麦克风 | WS=**GPIO4**，SCK=**GPIO5**，SD=**GPIO6** | `U3`  pad2/3/4 | I2S 输入；pad1=LR（板上接 GND 选左声道），pad5=3V3，pad6=GND |
 | MAX98357A 功放 | DIN=**GPIO7**，BCLK=**GPIO15**，LRCK=**GPIO16** | `U2`  pad5/6/7 | 输出 `SPEAKER+/-` 去喇叭链路 |
 | 1.8 寸 8P 屏幕 | SCL=**GPIO21**，SDA=**GPIO47**，RST=**GPIO45**，DC=**GPIO40**，CS=**GPIO41**，BLK=**GPIO42** | `8P`  pad6/5/4/3/2/1 | 丝印顺序从右往左读；**VCC/VDD 接 3.3V，不接 5V**；**GND 接全板地** |
 | BOOT 按键 | **GPIO0** | `U35` | 一端 GPIO0，一端 GND |
@@ -56,14 +56,14 @@
 
 | U3 焊盘 | 网络 / 信号 | 接到 ESP32-S3 | 固件定义 |
 |---|---|---|---|
-| pad1 | GND | GND | 共地 |
+| pad1 | GND / LR | GND | LR 接 GND = 左声道；板上固定接法 |
 | pad2 | GPIO4 / WS | **GPIO4** | `AUDIO_I2S_MIC_GPIO_WS=4` |
 | pad3 | GPIO5 / SCK | **GPIO5** | `AUDIO_I2S_MIC_GPIO_SCK=5` |
 | pad4 | GPIO6 / SD | **GPIO6** | `AUDIO_I2S_MIC_GPIO_DIN=6` |
 | pad5 | 3V3 / VDD | 3.3V | 不要接 5V |
 | pad6 | GND | GND | 共地 |
 
-I2S 输入，采样率 16000 Hz。`L/R` 选择在固件中没有 GPIO 控制，板上也没有单独网络。
+I2S 输入，采样率 16000 Hz。**INMP441 的 1 脚是 LR，不是 GND；6 脚才是 GND。** 板上 pad1(LR) 接 GND，选择左声道，固件也只读左时隙，不通过 GPIO 控制 L/R。
 
 ### 2. MAX98357A 功放接 ESP32-S3 引脚位（EDA 位号 `U2`）
 

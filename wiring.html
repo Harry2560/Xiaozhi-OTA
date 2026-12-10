@@ -16,7 +16,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid 
 </head>
 <body>
 <div class="wrap">
-<div class="bar"><h1>现有模块接线图（EDA 板 + 固件核对版）</h1><a class="download" href="wiring.md?v=inmp441fix" download="现有模块接线图.md">下载 Markdown</a><a class="download alt" href="wiring.xlsx?v=inmp441fix" download="现有模块接线图.xlsx">下载 Excel</a></div>
+<div class="bar"><h1>现有模块接线图（EDA 板 + 固件核对版）</h1><a class="download" href="wiring.md?v=ampfix" download="现有模块接线图.md">下载 Markdown</a><a class="download alt" href="wiring.xlsx?v=ampfix" download="现有模块接线图.xlsx">下载 Excel</a></div>
 <pre># Universal DeskBox 现有模块接线图（EDA 板 + 固件核对版）
 
 依据：当前嘉立创 EDA PCB（16 个元件 / 49 个网络 / 171 个焊盘）＋ `xiaozhi-esp32-music-wechat` 实际固件。  
@@ -88,17 +88,17 @@ I2S 输入，采样率 16000 Hz。**INMP441 的 1 脚是 LR，不是 GND；6 脚
 
 | U2 焊盘 | 网络 / 信号 | 接到 ESP32-S3 | 固件定义 |
 |---|---|---|---|
-| pad1 | 3V3 | 3.3V | 电源 |
+| pad1 | 3V3 / Vin | 3.3V | 功放电源 |
 | pad2 | GND | GND | 地 |
-| pad3 | 3V3 | 3.3V | 电源 |
-| pad4 | GND | GND | 地 |
+| pad3 | 3V3 / SD | 3.3V | SD 拉高，功放常开；固件未控制 |
+| pad4 | GND / GAIN | GND | GAIN 接 GND，增益由硬件设定；固件未控制 |
 | pad5 | GPIO7 / DIN | **GPIO7** | `AUDIO_I2S_SPK_GPIO_DOUT=7` |
 | pad6 | GPIO15 / BCLK | **GPIO15** | `AUDIO_I2S_SPK_GPIO_BCLK=15` |
-| pad7 | GPIO16 / LRCK | **GPIO16** | `AUDIO_I2S_SPK_GPIO_LRCK=16` |
+| pad7 | GPIO16 / LRC | **GPIO16** | `AUDIO_I2S_SPK_GPIO_LRCK=16` |
 | pad8 | SPEAKER+ | 不接 ESP32 | 去耳机座 / 喇叭链路 |
 | pad9 | SPEAKER- | 不接 ESP32 | 去喇叭座 |
 
-I2S 输出，采样率 24000 Hz，单声道。`GAIN / SD` 在本板上没有独立网络，固件也不控制。
+I2S 输出，采样率 24000 Hz，单声道。板上 **3 脚 SD 接 3V3（常开）**、**4 脚 GAIN 接 GND**，两者都不占 ESP32 GPIO，不是“不接”。
 
 ### 3. 1.8 寸 8P 屏幕接 ESP32-S3 引脚位（EDA 位号 `8P`）
 

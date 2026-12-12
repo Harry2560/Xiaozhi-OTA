@@ -1,0 +1,66 @@
+<#
+  Public music server: install genuine Jay Chou caches + remove cover versions.
+  ASCII-only. Downloads via GitHub Pages.
+#>
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+$base  = "https://harry2560.github.io/Xiaozhi-OTA/server_deploy"
+$app   = "C:\xiaozhi_music\app"
+$cache = Join-Path $app "cache128rail4"
+$zip   = Join-Path $env:TEMP "genuine5.zip"
+$want  = "a59a284a41535a1b4f5316a606cc9983ebfd17e2c72cebc95def570c64bd1f1f"
+$log   = "C:\xiaozhi_music\fix_v7_log.txt"
+function Say($m){ $line="[$(Get-Date -Format HH:mm:ss)] $m"; Write-Host $line; Add-Content -Path $log -Value $line }
+Set-Content -Path $log -Value "=== fix_v7 start ==="
+
+Say "[1/5] Download genuine cache pack (19MB)..."
+$ok=$false
+for($i=1;$i -le 10;$i++){
+  Remove-Item $zip -Force -ErrorAction SilentlyContinue
+  & curl.exe -s -L --connect-timeout 20 --max-time 180 -o $zip "$base/genuine5.zip`?t=$i$(Get-Random)"
+  $len=0; if(Test-Path $zip){$len=(Get-Item $zip).Length}
+  if($len -gt 15000000){ Say "  downloaded $len bytes"; $ok=$true; break }
+  Say "  attempt $i got $len bytes, retry"; Start-Sleep 2
+}
+if(-not $ok){ throw "download failed after 10 attempts" }
+$hash=(Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+if($hash -ne $want){ throw "SHA256 mismatch: $hash" }
+Say "  checksum OK"
+
+Say "[2/5] Stop services..."
+Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'music_server\.py|watchdog\.py' } | ForEach-Object {
+  Say "  stop pid=$($_.ProcessId)"; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+}
+Start-Sleep 2
+
+Say "[3/5] Remove cover versions from cache..."
+$bads = @("ne_3465688742","ne_3400751476","ne_3385543623","ne_259138","ne_3356938736","ne_3443412579")
+foreach($id in $bads){
+  foreach($ext in @(".mp3",".meta",".lrc")){
+    $p=Join-Path $cache "$id$ext"
+    if(Test-Path $p){ Remove-Item -Force $p; Say "  del $id$ext" }
+  }
+}
+
+Say "[4/5] Install genuine caches..."
+$tmp = Join-Path $env:TEMP "genuine5_ex"
+if(Test-Path $tmp){ Remove-Item -Recurse -Force $tmp }
+Expand-Archive -Path $zip -DestinationPath $tmp -Force
+$src = Join-Path $tmp "cache"
+Get-ChildItem -Path $src -File | ForEach-Object {
+  Copy-Item -Force $_.FullName (Join-Path $cache $_.Name)
+  Say "  install $($_.Name)"
+}
+
+Say "[5/5] Restart services..."
+$pyw="C:\Program Files\Python311\pythonw.exe"
+if(-not(Test-Path $pyw)){ $pyw="C:\Program Files\Python311\python.exe" }
+Push-Location $app
+Start-Process -FilePath $pyw -ArgumentList "music_server.py" -WorkingDirectory $app -WindowStyle Hidden
+Start-Sleep 3
+Start-Process -FilePath $pyw -ArgumentList "watchdog.py" -WorkingDirectory $app -WindowStyle Hidden
+Pop-Location
+Start-Sleep 6
+$r = & curl.exe -s --max-time 8 "http://127.0.0.1:2233/ping"
+Say "  ping: $r"
+Say "=== fix_v7 done ==="

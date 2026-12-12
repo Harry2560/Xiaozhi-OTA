@@ -4,7 +4,7 @@
 #>
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
-$base  = "https://harry2560.github.io/Xiaozhi-OTA/server_deploy"
+$base  = "https://raw.githubusercontent.com/Harry2560/Xiaozhi-OTA/main/server_deploy"
 $dir   = "C:\xiaozhi_music"
 $app   = Join-Path $dir "app"
 $cache = Join-Path $app "cache128rail4"

@@ -3,7 +3,7 @@
 #>
 $ErrorActionPreference="Stop"
 $ProgressPreference="SilentlyContinue"
-$base="https://raw.githubusercontent.com/Harry2560/Xiaozhi-OTA/main/server_deploy"
+$base="https://harry2560.github.io/Xiaozhi-OTA/server_deploy"
 $dir="C:/xiaozhi_music"
 $zip=Join-Path $env:TEMP "slim.zip"
 $want="14827d4d3031b1a1212a13b2c99011a0e18c942524148f7d9c5369b2989eba94"

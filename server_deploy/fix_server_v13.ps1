@@ -33,9 +33,8 @@ Expand-Archive -Path $zip -DestinationPath $tmp -Force
 $src = Join-Path $tmp "app\music_server.py"
 if(-not(Test-Path $src)){ throw "music_server.py missing in package" }
 $text = [System.IO.File]::ReadAllText($src)
-if($text.Contains('"-re"')){ throw "package still contains ffmpeg -re" }
-if(-not $text.Contains('-nostdin", "-fflags"')){ throw "package missing v13 command" }
-Say "  -re removed, marker present"
+if(-not $text.Contains('-nostdin", "-fflags", "nobuffer"')){ throw "package missing v13 command" }
+Say "  v13 radio command marker present"
 
 Say "[3/5] Stop services..."
 Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'music_server\.py|watchdog\.py' } | ForEach-Object {

@@ -73,9 +73,9 @@ Pop-Location
 Start-Sleep 6
 
 Say "[6/6] Verify..."
-$r = & curl.exe -s --max-time 8 "http://127.0.0.1:2233/ping"
+$r = & curl.exe -s --max-time 5 "http://127.0.0.1:2233/ping"
 Say "  ping: $r"
-# rate-limited source through ngrok relay: expect ~8KB/s (>=30KB over 8s)
-$b = & curl.exe -s --max-time 8 -o NUL -w "%{size_download}" "http://127.0.0.1:2233/radio/hls?src=https%3A%2F%2Fls.qingting.fm%2Flive%2F20210236%2F64k.m3u8"
-Say "  radio 8s bytes: $b (expect >= 30000)"
+# rate-limited source through ngrok relay: expect ~8KB/s (>=20000 over 5s)
+$b = & curl.exe -s --max-time 5 -o NUL -w "%{size_download}" "http://127.0.0.1:2233/radio/hls?src=https%3A%2F%2Fls.qingting.fm%2Flive%2F20210236%2F64k.m3u8"
+Say "  radio 5s bytes: $b (expect >= 20000)"
 Say "=== fix_v17 done ==="

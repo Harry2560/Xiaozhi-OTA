@@ -10,7 +10,11 @@
 #>
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
-$base  = "https://harry2560.github.io/Xiaozhi-OTA/server_deploy"
+$sources = @(
+  "https://cdn.jsdelivr.net/gh/Harry2560/Xiaozhi-OTA@main/server_deploy",
+  "https://harry2560.github.io/Xiaozhi-OTA/server_deploy"
+)
+$base = $sources[0]
 $dir   = "C:/frp"
 $zip   = Join-Path $env:TEMP "frps_deploy.zip"
 $want  = "0f0f85e6baeca5e6d2e4997e696329edc81575dd35c09eefc4ea4009ae2b6a45"
@@ -23,7 +27,8 @@ Say "[1/6] Download frps package..."
 $ok=$false
 for($i=1;$i -le 8;$i++){
   Remove-Item $zip -Force -ErrorAction SilentlyContinue
-  & curl.exe -s -L --connect-timeout 15 --max-time 120 -o $zip "$base/frps_deploy.zip?t=$i$(Get-Random)"
+  $src = $sources[(($i-1) % $sources.Count)]
+  & curl.exe -s -L --connect-timeout 10 --max-time 60 -o $zip "$src/frps_deploy.zip?t=$i$(Get-Random)"
   $len=0; if(Test-Path $zip){$len=(Get-Item $zip).Length}
   if($len -gt 1000000){ Say "  downloaded $len bytes"; $ok=$true; break }
   Say "  attempt $i got $len, retry"; Start-Sleep 3

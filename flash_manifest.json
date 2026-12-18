@@ -1,6 +1,6 @@
 {
   "name": "Universal DeskBox",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "new_install_prompt_erase": false,
   "new_install_improv_wait_time": 0,
   "builds": [
